@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#e9ecee">
+<title>POP! PLANET — Cafe Simulator</title>
+<style>
+:root{--ink:#273238;--muted:#778187;--line:#d8dde0;--paper:#f7f8f8;--silver:#aeb7bc;--accent:#526b73;--accent2:#dce5e7;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#e9edef;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1100px;margin:auto;min-height:100vh;background:#f6f7f7;box-shadow:0 0 35px #28343a18}
+header{padding:18px 20px 14px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:900;letter-spacing:2px;font-size:21px}.sub{font-size:10px;letter-spacing:2px;color:var(--muted);margin-top:3px}
+.stats{display:flex;gap:8px}.stat{background:#f0f2f3;border:1px solid #e2e6e8;border-radius:12px;padding:8px 11px;min-width:75px}.stat small{display:block;color:var(--muted);font-size:10px}.stat b{font-size:15px}
+nav{display:flex;gap:7px;padding:12px 15px;background:#fff;border-bottom:1px solid var(--line);overflow:auto}
+nav button{white-space:nowrap;background:#f0f2f3;color:#566168;border-radius:20px;padding:9px 14px;font-size:12px;font-weight:700}
+nav button.active{background:#34474e;color:white}
+main{padding:16px}
+.panel{display:none}.panel.active{display:block}
+.section-title{font-size:18px;font-weight:850;margin:2px 0 5px}.hint{font-size:12px;color:var(--muted);margin:0 0 14px}
+.cafe-wrap{position:relative;background:#dfe3e4;border:8px solid #c7ced1;border-radius:22px;padding:12px;box-shadow:inset 0 0 0 2px #fff;overflow:hidden}
+.cafe{position:relative;min-height:390px;border-radius:12px;background-color:#e8e8e5;background-image:linear-gradient(90deg,#ffffff30 1px,transparent 1px),linear-gradient(#ffffff30 1px,transparent 1px);background-size:36px 36px;overflow:hidden}
+.wall{position:absolute;left:0;right:0;top:0;height:46px;background:#f8f9f9;border-bottom:8px solid #c8ced0;display:flex;align-items:center;justify-content:center;color:#647178;font-size:11px;letter-spacing:3px;font-weight:800}
+.window{position:absolute;top:63px;left:15px;width:30%;height:100px;border:8px solid #f9faf9;background:linear-gradient(145deg,#dce8eb,#f6f8f8);box-shadow:0 3px 0 #b8c1c4}
+.plant{position:absolute;top:75px;right:16px;font-size:38px}
+.counter{position:absolute;right:7%;top:185px;width:37%;height:145px;background:linear-gradient(135deg,#bfc6c9,#e7e9e9 45%,#aab3b7);border:5px solid #fff;border-radius:13px;box-shadow:0 7px 0 #9da7ab;display:flex;align-items:center;justify-content:center;text-align:center;color:#45535a;font-size:12px;font-weight:800;letter-spacing:1px}
+.machine{position:absolute;right:17%;top:205px;font-size:45px;filter:drop-shadow(0 2px 1px #777)}
+.table{position:absolute;left:12%;bottom:45px;width:115px;height:76px;border-radius:50%;background:linear-gradient(#fff,#d2d7d9);border:5px solid #aeb8bc;box-shadow:0 8px 0 #9da8ac}
+.table:after{content:"";position:absolute;width:10px;height:28px;background:#aeb8bc;left:48px;top:66px}
+.chair{position:absolute;left:8%;bottom:15px;font-size:28px}.chair2{position:absolute;left:35%;bottom:22px;font-size:26px}
+.door{position:absolute;right:4%;bottom:15px;width:42px;height:75px;background:#c8d0d2;border:5px solid #fff;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font-size:10px;color:#657178;writing-mode:vertical-rl}
+.floorlabel{position:absolute;left:12px;bottom:10px;color:#899397;font-size:9px;letter-spacing:2px}
+.cafe-bottom{display:flex;justify-content:space-between;align-items:center;padding:12px 3px 0;font-size:12px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px}
+.card h3{margin:0 0 8px;font-size:13px}.card p{margin:0;color:var(--muted);font-size:11px;line-height:1.5}
+.btn{background:#34474e;color:white;border-radius:12px;padding:12px 15px;font-weight:750;font-size:13px}
+.btn.secondary{background:#edf0f1;color:#34474e;border:1px solid #d9dfe1}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.orderbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+.orderbig{font-size:27px;font-weight:900;margin:7px 0}
+label{display:block;font-size:12px;font-weight:750;margin:12px 0 6px}
+select{width:100%;background:#fff;border:1px solid #cfd6d9;border-radius:10px;padding:12px;color:#344047}
+.progress{height:9px;background:#e7ebed;border-radius:20px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:#728d96;width:0%;transition:width .4s}
+.cup-stage{height:235px;background:linear-gradient(180deg,#f3f5f5,#e7ebec);border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin:12px 0}
+.cup{position:relative;width:112px;height:160px;border:4px solid #aeb9be;border-top:7px solid #aeb9be;border-radius:8px 8px 24px 24px;background:#ffffff9c;overflow:hidden;clip-path:polygon(0 0,100% 0,87% 100%,13% 100%);box-shadow:inset 0 0 15px #fff}
+.liquid{position:absolute;bottom:0;left:0;right:0;height:0%;background:#79533c;transition:height .7s ease,background .7s ease}
+.liquid:after{content:"";position:absolute;top:-4px;left:-20%;width:140%;height:9px;background:#ffffff55;border-radius:50%;animation:wave 2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateX(-4px)}50%{transform:translateX(5px)}}
+.ice{position:absolute;bottom:12px;left:22px;color:#fff;font-size:22px;text-shadow:0 1px 4px #657}.cup-mark{position:absolute;z-index:2;top:60px;left:0;right:0;text-align:center;font-size:9px;font-weight:900;letter-spacing:2px;color:#6a777c}
+.stepmsg{font-size:12px;color:var(--muted);text-align:center}
+.recipe-list{font-size:12px;line-height:1.8;color:#536168}
+.order-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.detail-chip{background:#f3f5f5;border:1px solid #e4e8e9;border-radius:10px;padding:9px;font-size:11px;color:#59666c}.detail-chip b{display:block;color:#34474e;font-size:12px;margin-top:3px}.ticket-note{background:#f8f9f9;border-left:3px solid #9aaeb4;padding:10px 12px;margin-top:10px;border-radius:6px;font-size:11px;color:#657178;line-height:1.6}.size-options{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.size-options select{grid-column:1/-1}
+.menuitem{padding:10px 0;border-bottom:1px solid #edf0f1;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+footer{text-align:center;padding:22px;color:#929b9f;font-size:10px}
+@media(min-width:760px){main{padding:24px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.cafe{min-height:500px}.window{height:130px}.counter{top:240px;height:170px}.machine{top:260px}.table{bottom:60px;transform:scale(1.25)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">✦ POP! PLANET</div><div class="sub">YOUR LITTLE CAFE UNIVERSE</div></div><div class="stats"><div class="stat"><small>보유 코인</small><b id="coins">₩20,000</b></div><div class="stat"><small>카페 레벨</small><b id="level">Lv. 1</b></div></div></header>
+<nav>
+<button class="active" data-tab="cafe">카페</button><button data-tab="make">음료 제조</button><button data-tab="orders">손님 주문</button><button data-tab="menu">나의 메뉴</button>
+</nav>
+<main>
+<section id="cafe" class="panel active">
+<div class="section-title">오늘도 영업을 시작해 볼까요?</div><p class="hint">화이트 · 실버 · 그레이 컨셉의 POP! PLANET 매장</p>
+<div class="cafe-wrap"><div class="cafe">
+<div class="wall">POP! PLANET COFFEE</div><div class="window"></div><div class="plant">🪴</div><div class="counter">BAR COUNTER</div><div class="machine">☕</div><div class="table"></div><div class="chair">🪑</div><div class="chair2">🪑</div><div class="door">ENTRANCE</div><div class="floorlabel">TOP VIEW · MAIN FLOOR</div>
+</div></div><div class="cafe-bottom"><span>● 영업 중</span><span id="served">오늘 판매 0잔</span></div>
+<div class="cards" style="margin-top:14px"><div class="card"><h3>☕ 음료 제조</h3><p>재료를 골라 나만의 음료를 만들어 보세요.</p></div><div class="card"><h3>🧾 손님 주문</h3><p>랜덤 손님 주문을 받고 음료를 완성하세요.</p></div><div class="card"><h3>📖 메뉴 컬렉션</h3><p>새로운 조합을 저장하고 나만의 메뉴판을 만드세요.</p></div></div>
+</section>
+<section id="make" class="panel">
+<div class="section-title">음료 제조실</div><p class="hint">재료를 선택하고 제조 버튼을 눌러 순서대로 만들어 보세요.</p>
+<div class="cup-stage"><div class="cup"><div class="liquid" id="liquid"></div><div class="ice" id="ice"></div><div class="cup-mark">POP!</div></div></div><div class="stepmsg" id="stepmsg">아직 제조를 시작하지 않았어요.</div><div class="progress"><span id="progress"></span></div>
+<div class="card">
+<label>사이즈</label><select id="size"><option>Small</option><option selected>Medium</option><option>Large</option></select>
+<label>컵</label><select id="cup"><option>투명 아이스컵</option><option>돔 리드 컵</option><option>핫컵</option></select>
+<label>베이스</label><select id="base"><option>콜드브루</option><option>에스프레소</option><option>딸기 에이드</option><option>레몬 에이드</option><option>말차</option><option>밀크티</option></select>
+<label>우유</label><select id="milk"><option>없음</option><option>일반 우유</option><option>오트 밀크</option><option>두유</option></select>
+<label>시럽</label><select id="syrup"><option>없음</option><option>바닐라</option><option>카라멜</option><option>딸기</option><option>복숭아</option><option>헤이즐넛</option></select>
+<label>토핑</label><select id="topping"><option>없음</option><option>휘핑크림</option><option>펄</option><option>딸기 조각</option><option>레몬 슬라이스</option><option>초콜릿 드리즐</option></select>
+<div class="row" style="margin-top:14px"><button class="btn" id="start">제조 시작</button><button class="btn secondary" id="next" disabled>다음 단계</button><button class="btn secondary" id="reset">초기화</button></div>
+</div>
+</section>
+<section id="orders" class="panel">
+<div class="section-title">손님 주문 데스크</div><p class="hint">랜덤 손님에게 주문을 받아 음료를 만들어 보세요.</p>
+<div class="orderbox"><div class="row between"><b>NEW CUSTOMER</b><span style="font-size:11px;color:#7a898e">AI 스타일 랜덤 주문</span></div><div class="orderbig" id="orderCount">주문 대기 중</div><div id="orderText" class="recipe-list">새 주문을 받아 보세요.</div><div id="orderDetails"></div><button class="btn" id="newOrder" style="width:100%;margin-top:12px">✦ 랜덤 주문 받기</button><button class="btn secondary" id="completeOrder" style="width:100%;margin-top:8px" disabled>주문 완료 처리</button></div>
+<div class="card"><h3>주문 처리 안내</h3><p>주문서를 확인하고 음료 제조실에서 사이즈와 재료를 맞춰 만들어 보세요. 주문 완료를 누르면 판매 금액과 카페 경험치가 반영돼요.</p></div>
+</section>
+<section id="menu" class="panel">
+<div class="section-title">나의 시그니처 메뉴</div><p class="hint">재료 조합으로 새 메뉴 이름을 만들고 컬렉션에 저장해요.</p>
+<div class="card"><label>베이스</label><select id="nameBase"><option>콜드브루</option><option>에스프레소</option><option>딸기 에이드</option><option>레몬 에이드</option><option>말차</option><option>밀크티</option></select><label>토핑</label><select id="nameTop"><option>휘핑크림</option><option>펄</option><option>딸기 조각</option><option>레몬 슬라이스</option><option>초콜릿 드리즐</option><option>바닐라 아이스크림</option></select><button class="btn" id="generate" style="width:100%;margin-top:14px">✦ 메뉴 이름 생성</button><div class="orderbox"><small style="color:#7a898e">NEW SIGNATURE</small><div class="orderbig" id="generatedName">아직 이름이 없어요</div><button class="btn secondary" id="saveMenu" style="width:100%" disabled>메뉴판에 저장</button></div></div>
+<div class="card" style="margin-top:12px"><h3>내 메뉴판</h3><div id="menuList" class="recipe-list">저장된 메뉴가 아직 없어요.</div></div>
+</section>
+</main><footer>POP! PLANET · CAFE SIMULATOR · 진행 상황은 이 기기의 브라우저에 저장돼요.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let state=JSON.parse(localStorage.getItem('popPlanetSave')||'null')||{coins:20000,served:0,orders:0,menus:[],level:1};
+let currentOrder=null,generated='',step=0,recipe=null;
+function save(){localStorage.setItem('popPlanetSave',JSON.stringify(state));renderStats()}
+function renderStats(){$('coins').textContent='₩'+state.coins.toLocaleString('ko-KR');$('level').textContent='Lv. '+state.level;$('served').textContent='오늘 판매 '+state.served+'잔';$('menuList').innerHTML=state.menus.length?state.menus.map(m=>`<div class="menuitem"><span>${escapeHtml(m.name)}</span><span>${escapeHtml(m.base)} · ${escapeHtml(m.top)}</span></div>`).join(''):'저장된 메뉴가 아직 없어요.'}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
+const colors={'콜드브루':'#76523e','에스프레소':'#4b2c20','딸기 에이드':'#e88b9b','레몬 에이드':'#e8d66d','말차':'#91a879','밀크티':'#c5a17c'};
+const steps=['컵과 리드를 확인하고 주문 사이즈에 맞게 준비해요.','아이스 음료라면 얼음을 채우고, 핫 음료라면 컵을 준비해요.','선택한 베이스를 컵에 천천히 담아 색과 층을 확인해요.','우유를 넣고 시럽을 더해 맛의 균형을 맞춰요.','필요한 재료를 가볍게 섞어 음료가 고르게 어우러지게 해요.','토핑을 올리고 컵 가장자리를 정리해 마무리해요.','주문표와 음료를 마지막으로 확인했어요. 완성!'];
+function startMake(){recipe={size:$('size').value,cup:$('cup').value,base:$('base').value,milk:$('milk').value,syrup:$('syrup').value,topping:$('topping').value};step=0;$('liquid').style.height='0%';$('ice').textContent='';$('progress').style.width='0%';$('stepmsg').textContent=recipe.size+' 사이즈 · '+recipe.base+' 제조를 시작할게요. 첫 단계부터 진행해 주세요.';$('next').disabled=false;$('next').textContent='다음 단계';}
+function nextStep(){if(!recipe)return;step++;const heights=[0,8,24,48,68,82,94];$('liquid').style.height=heights[Math.min(step,6)]+'%';$('liquid').style.background=colors[recipe.base]||'#9c8066';$('ice').textContent=step>=2&&recipe.cup!=='핫컵'?'▧ ▧ ▧':'';$('stepmsg').textContent=steps[Math.min(step-1,6)];$('progress').style.width=(Math.min(step,6)/6*100)+'%';if(step>=6){$('next').disabled=true;$('next').textContent='완성!';$('stepmsg').textContent='✦ '+recipe.size+' 사이즈 '+recipe.base+' 음료가 완성됐어요!';}}
+$('start').onclick=startMake;$('next').onclick=nextStep;$('reset').onclick=()=>{recipe=null;step=0;$('liquid').style.height='0%';$('ice').textContent='';$('progress').style.width='0%';$('stepmsg').textContent='초기화했어요. 재료를 다시 골라 주세요.';$('next').disabled=true};
+function random(arr){return arr[Math.floor(Math.random()*arr.length)]}
+const customerNames=['서윤','민준','하린','도윤','지우','예린','시온','수아','현우','다은'];
+$('newOrder').onclick=()=>{const base=random(Object.keys(colors)),top=random(['휘핑크림','펄','딸기 조각','레몬 슬라이스','초콜릿 드리즐','없음']),milk=random(['없음','일반 우유','오트 밀크','두유']),syrup=random(['없음','바닐라','카라멜','딸기','복숭아','헤이즐넛']),size=random(['Small','Medium','Large']),cup=random(['투명 아이스컵','돔 리드 컵','핫컵']),temperature=cup==='핫컵'?'HOT':'ICE';currentOrder={customer:random(customerNames),base,top,milk,syrup,size,cup,temperature,count:1+Math.floor(Math.random()*3),request:random(['시럽은 은은하게 부탁해요.','토핑을 예쁘게 올려 주세요!','얼음은 보통으로 부탁해요.','달콤한 맛으로 부탁해요.','포장하기 편하게 준비해 주세요.'])};$('orderCount').textContent=currentOrder.count+'잔 주문!';$('orderText').textContent='주문 고객: '+currentOrder.customer+' 님 · '+currentOrder.temperature+' 음료';$('orderDetails').innerHTML='<div class="order-detail">'+[['사이즈',currentOrder.size],['컵 종류',currentOrder.cup],['베이스',currentOrder.base],['우유',currentOrder.milk],['시럽',currentOrder.syrup],['토핑',currentOrder.top],['수량',currentOrder.count+'잔'],['주문 상태','제조 대기']].map(x=>'<div class="detail-chip">'+x[0]+'<b>'+escapeHtml(x[1])+'</b></div>').join('')+'</div><div class="ticket-note">CUSTOMER REQUEST<br>'+escapeHtml(currentOrder.request)+'</div>';$('completeOrder').disabled=false;};
+$('completeOrder').onclick=()=>{if(!currentOrder)return;const sizePrice={Small:3500,Medium:4300,Large:5100};const earned=currentOrder.count*sizePrice[currentOrder.size];state.coins+=earned;state.served+=currentOrder.count;state.orders++;state.level=1+Math.floor(state.served/10);$('orderText').textContent='주문 완료! '+currentOrder.customer+' 님의 '+currentOrder.count+'잔을 전달했어요.';$('orderDetails').innerHTML='<div class="ticket-note">결제 금액 · ₩'+earned.toLocaleString('ko-KR')+'<br>오늘도 POP! PLANET을 이용해 주셔서 감사합니다.</div>';$('orderCount').textContent='PICKUP COMPLETE';$('completeOrder').disabled=true;currentOrder=null;save();};
+const first={'콜드브루':'미드나잇','에스프레소':'로스트','딸기 에이드':'베리','레몬 에이드':'시트러스','말차':'그린','밀크티':'로열'};
+const second={'휘핑크림':'클라우드','펄':'버블','딸기 조각':'스트로베리','레몬 슬라이스':'선샤인','초콜릿 드리즐':'초코','바닐라 아이스크림':'스노우'};
+$('generate').onclick=()=>{const b=$('nameBase').value,t=$('nameTop').value;generated=first[b]+' '+second[t]+' 블렌드';$('generatedName').textContent=generated;$('saveMenu').disabled=false};
+$('saveMenu').onclick=()=>{if(!generated)return;const base=$('nameBase').value,top=$('nameTop').value;if(!state.menus.some(m=>m.name===generated))state.menus.push({name:generated,base,top});save();$('saveMenu').textContent='저장 완료 ✓'};
+renderStats();
+</script>
+</body></html>
